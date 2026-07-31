@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "healthdrain",
+	"version": "${version}",
+	"name": "Health Drain",
+	"description": "Gradually reduces your maximum hearts over time. Every interval (default 90s) you lose max health until a configurable minimum. Includes an on-screen countdown, optional loss sounds, and full in-game config.",
+	"authors": [
+		"Health Drain"
+	],
+	"license": "MIT",
+	"icon": "assets/healthdrain/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.healthdrain.HealthDrainMod"
+		],
+		"client": [
+			"com.healthdrain.client.HealthDrainClient"
+		],
+		"modmenu": [
+			"com.healthdrain.ModMenuIntegration"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*",
+		"cloth-config": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	},
+	"custom": {
+		"modmenu": {
+			"links": {},
+			"update_checker": false
+		}
+	}
+}
