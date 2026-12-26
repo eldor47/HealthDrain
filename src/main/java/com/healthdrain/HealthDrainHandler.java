@@ -84,11 +84,15 @@ public final class HealthDrainHandler {
 		if (amount == 0.0) {
 			maxHealth.removeModifier(MAX_HEALTH_MODIFIER_ID);
 		} else {
-			maxHealth.addOrUpdateTransientModifier(new AttributeModifier(
-					MAX_HEALTH_MODIFIER_ID,
-					amount,
-					AttributeModifier.Operation.ADD_VALUE
-			));
+			// Every new modifier is sent to all nearby players, so only replace it when it changes.
+			AttributeModifier current = maxHealth.getModifier(MAX_HEALTH_MODIFIER_ID);
+			if (current == null || current.amount() != amount) {
+				maxHealth.addOrUpdateTransientModifier(new AttributeModifier(
+						MAX_HEALTH_MODIFIER_ID,
+						amount,
+						AttributeModifier.Operation.ADD_VALUE
+				));
+			}
 		}
 
 		if (player.getHealth() > player.getMaxHealth()) {
@@ -97,6 +101,8 @@ public final class HealthDrainHandler {
 	}
 
 	public static void onJoin(ServerPlayer player, HealthDrainConfig config) {
+		resendTimer(player);
+
 		if (!config.enabled || !config.isTargeted(player.getGameProfile().name())) {
 			clearModifier(player);
 			syncTimer(player, 0, false);
@@ -112,9 +118,22 @@ public final class HealthDrainHandler {
 		syncTimer(player, remainingTicks, stillDraining);
 	}
 
+	/** Makes the next sync send the timer even if it looks the same, e.g. after a respawn. */
+	public static void resendTimer(ServerPlayer player) {
+		player.removeAttached(HealthDrainAttachments.LAST_SENT_TIMER);
+	}
+
+	/** Sends the timer when the client would show something else, so about once a second. */
 	private static void syncTimer(ServerPlayer player, int remainingTicks, boolean active) {
+		DrainTimerPayload timer = new DrainTimerPayload(remainingTicks, active);
+		DrainTimerPayload lastSent = player.getAttached(HealthDrainAttachments.LAST_SENT_TIMER);
+		if (lastSent != null && lastSent.looksLike(timer)) {
+			return;
+		}
+
 		if (ServerPlayNetworking.canSend(player, DrainTimerPayload.TYPE)) {
-			ServerPlayNetworking.send(player, new DrainTimerPayload(remainingTicks, active));
+			ServerPlayNetworking.send(player, timer);
+			player.setAttached(HealthDrainAttachments.LAST_SENT_TIMER, timer);
 		}
 	}
 

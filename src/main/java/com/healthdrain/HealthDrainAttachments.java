@@ -5,9 +5,11 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.resources.Identifier;
 
+import com.healthdrain.network.DrainTimerPayload;
+
 /**
- * Persistent per-player data for the drain timer.
- * Survives death and world reloads.
+ * Per-player data for the drain timer.
+ * Progress is persistent: it survives death and world reloads.
  */
 public final class HealthDrainAttachments {
 	public static final AttachmentType<Integer> DRAIN_TICKS = AttachmentRegistry.create(
@@ -25,6 +27,11 @@ public final class HealthDrainAttachments {
 					.initializer(() -> 0)
 					.persistent(Codec.INT)
 					.copyOnDeath()
+	);
+
+	/** The timer state this player's client was last sent. Not saved. */
+	public static final AttachmentType<DrainTimerPayload> LAST_SENT_TIMER = AttachmentRegistry.create(
+			Identifier.fromNamespaceAndPath(HealthDrainMod.MOD_ID, "last_sent_timer")
 	);
 
 	private HealthDrainAttachments() {

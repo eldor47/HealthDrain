@@ -18,6 +18,16 @@ public record DrainTimerPayload(int remainingTicks, boolean active) implements C
 			DrainTimerPayload::new
 	);
 
+	/** Seconds shown for a number of ticks. */
+	public static int toSeconds(int ticks) {
+		return (ticks + 19) / 20; // round up so 1 tick still shows 1s
+	}
+
+	/** Whether the client shows the same for both. It only shows full seconds. */
+	public boolean looksLike(DrainTimerPayload other) {
+		return active == other.active && toSeconds(remainingTicks) == toSeconds(other.remainingTicks);
+	}
+
 	@Override
 	public Type<? extends CustomPacketPayload> type() {
 		return TYPE;

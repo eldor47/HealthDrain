@@ -1,5 +1,7 @@
 package com.healthdrain.client;
 
+import com.healthdrain.network.DrainTimerPayload;
+
 /**
  * Client-side copy of the drain countdown, updated from server packets.
  */
@@ -29,7 +31,7 @@ public final class DrainTimerClientState {
 	}
 
 	public static String formatCountdown() {
-		int totalSeconds = (remainingTicks + 19) / 20; // round up so 1 tick still shows 1s
+		int totalSeconds = DrainTimerPayload.toSeconds(remainingTicks);
 		if (totalSeconds < 0) {
 			totalSeconds = 0;
 		}

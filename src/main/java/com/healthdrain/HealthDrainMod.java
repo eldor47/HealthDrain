@@ -1,6 +1,7 @@
 package com.healthdrain;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -23,6 +24,8 @@ public class HealthDrainMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(DrainTimerPayload.TYPE, DrainTimerPayload.CODEC);
 
 		ServerPlayerEvents.JOIN.register(player -> HealthDrainHandler.onJoin(player, getConfig()));
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> HealthDrainHandler.resendTimer(newPlayer));
+		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> HealthDrainHandler.resendTimer(player));
 
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			HealthDrainConfig current = getConfig();
